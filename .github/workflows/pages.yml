@@ -15,39 +15,35 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: 检出展览分卷
-        uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: 还原并校验展览
+      - name: 配置 GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: 下载并校验展览
         shell: bash
         env:
-          ARCHIVE_SHA256: 900c9ed8e8e9ff44254509193f9d061e2902703a1a4b5b9bc2d5edf13e099422
+          RELEASE_TAG: web-20261209
+          ARCHIVE_SHA256: ef594c72dc2789e7ea124f1b216dce06482ec9c3b2b466c40390afe7fe253f21
         run: |
-          shopt -s nullglob
-          parts=(home-field.part-[0-9][0-9][0-9])
-          if [ "${#parts[@]}" -ne 25 ]; then
-            printf '需要上传 25 个分卷，实际找到 %s 个。\n' "${#parts[@]}"
-            exit 1
-          fi
-          archive="$RUNNER_TEMP/home-field.zip"
+          archive="$RUNNER_TEMP/home-field-site.zip"
           site="$RUNNER_TEMP/home-field-site"
-          cat -- "${parts[@]}" > "$archive"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/home-field-site.zip"
+          curl --fail --location --silent --show-error --retry 3 --connect-timeout 15 --output "$archive" "$url"
           printf '%s  %s\n' "$ARCHIVE_SHA256" "$archive" | sha256sum -c -
           unzip -q "$archive" -d "$site"
           test -s "$site/index.html"
           test -s "$site/assets/opening-trails-1129.mp4"
           test -s "$site/assets/background-music.mp3"
-      - name: 配置 Pages
-        uses: actions/configure-pages@v5
-      - name: 上传展览网站
+
+      - name: 上传 Pages 网站
         uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/home-field-site
+
       - name: 发布展览
         id: deployment
         uses: actions/deploy-pages@v4
