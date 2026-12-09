@@ -17,8 +17,8 @@ jobs:
       - name: 下载并校验展览
         shell: bash
         env:
-          RELEASE_TAG: web-20261209
-          ARCHIVE_SHA256: ef594c72dc2789e7ea124f1b216dce06482ec9c3b2b466c40390afe7fe253f21
+          RELEASE_TAG: web-20261209-v2
+          ARCHIVE_SHA256: cff6f4f7d522f0da0431ae9922ae9ee6f973c8172f8a58c7d208a1b2bc1b0640
         run: |
           archive="$RUNNER_TEMP/home-field-site.zip"
           site="$RUNNER_TEMP/home-field-site"
@@ -27,7 +27,7 @@ jobs:
           printf '%s  %s\n' "$ARCHIVE_SHA256" "$archive" | sha256sum -c -
           unzip -q "$archive" -d "$site"
           test -s "$site/index.html"
-          test -s "$site/assets/opening-trails-1129.mp4"
+          test -s "$site/assets/opening-overlay-1209.mp4"
           test -s "$site/assets/background-music.mp3"
 
       - name: 上传 Pages 网站
